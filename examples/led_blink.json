@@ -1,0 +1,69 @@
+{
+  "title": "blink",
+  "summary": "Arduino Uno teaching circuit. Dynamic simulation has not been verified.",
+  "parts": [
+    {
+      "id": "uno",
+      "type": "uno",
+      "name": "Arduino Uno R3",
+      "value": ""
+    },
+    {
+      "id": "led1",
+      "type": "led",
+      "name": "LED",
+      "value": "red"
+    },
+    {
+      "id": "r1",
+      "type": "resistor",
+      "name": "Resistor",
+      "value": "330"
+    }
+  ],
+  "wires": [
+    {
+      "from": {
+        "part": "uno",
+        "pin": "D11"
+      },
+      "to": {
+        "part": "r1",
+        "pin": "1"
+      },
+      "color": "green"
+    },
+    {
+      "from": {
+        "part": "r1",
+        "pin": "2"
+      },
+      "to": {
+        "part": "led1",
+        "pin": "A"
+      },
+      "color": "green"
+    },
+    {
+      "from": {
+        "part": "led1",
+        "pin": "C"
+      },
+      "to": {
+        "part": "uno",
+        "pin": "GND"
+      },
+      "color": "black"
+    }
+  ],
+  "steps": [
+    "Place the components and set the listed values.",
+    "Connect each wire using the specified pin names. Check power and ground first.",
+    "Upload the code, run the simulation, and verify each check."
+  ],
+  "code": "const int LED_PIN = 11;\nvoid setup() { pinMode(LED_PIN, OUTPUT); }\nvoid loop() { digitalWrite(LED_PIN, HIGH); delay(250); digitalWrite(LED_PIN, LOW); delay(250); }",
+  "checks": [
+    "The LED on D11 is on for 250 ms and off for 250 ms.",
+    "Verify all wire endpoints and current-limiting resistors."
+  ]
+}

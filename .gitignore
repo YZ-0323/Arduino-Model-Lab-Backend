@@ -1,0 +1,32 @@
+# Local environments, editor state, and caches
+.venv/
+venv/
+node_modules/
+__pycache__/
+*.pyc
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Private configuration and generated files
+.env
+.env.*
+*.log
+*.bak
+*.pem
+*.key
+*.p12
+*.pfx
+*.keystore
+*.sqlite*
+*.db
+*.local
+*.local.*
+*credentials*
+*secrets*
+id_rsa*
+id_ed25519*
+history/
+outputs/
+*.zip

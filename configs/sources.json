@@ -1,0 +1,7 @@
+{
+  "sources": [
+    {"repo":"arduino/arduino-examples","ref":"50b66a3ce1e4e5e69cd96d3af5ca41a3383b311a","license":"CC0-1.0","license_path":"LICENSE.txt","include":["examples/**/*.ino","examples/**/*.h","examples/**/*.txt","examples/**/*.png","LICENSE.txt","README.adoc"],"purpose":"Official Arduino example sketches, tutorial text, breadboard and schematic images"},
+    {"repo":"wokwi/wokwi-docs","ref":"291be17cc9304ac618b74c33f6a1b1e84aa5575a","license":"MIT","license_path":"LICENSE","include":["docs/diagram-format.md","docs/parts/wokwi-arduino-uno.md","docs/parts/wokwi-led.md","docs/parts/wokwi-resistor.md","docs/parts/wokwi-potentiometer.md","docs/parts/wokwi-pushbutton.md","docs/parts/wokwi-buzzer.md","LICENSE"],"purpose":"Machine-readable circuit format and part pin references"},
+    {"repo":"wokwi/arduino-simon-game","ref":"7b6aa20385209a6ca0c20d34fc45194621be7a74","license":"MIT","license_path":"LICENSE","include":["diagram.json","src/*","include/*","README.md","LICENSE","platformio.ini"],"purpose":"One real project containing exact wiring graph plus Arduino program; reference only until audited"}
+  ]
+}
