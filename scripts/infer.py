@@ -1,14 +1,32 @@
-import argparse,json,sys
+"""Generate text with the bundled Arduino adapter."""
+import argparse
+import sys
 from pathlib import Path
-ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT))
-from circuitlab.schema import SYSTEM,parse_plan
-from circuitlab.inference import Generator
-if __name__=='__main__':
-    p=argparse.ArgumentParser();p.add_argument('--model',default='Qwen/Qwen2.5-Coder-1.5B-Instruct');p.add_argument('--adapter');p.add_argument('--prompt',required=True);p.add_argument('--out',default='outputs/circuit.json');p.add_argument('--cpu',action='store_true');a=p.parse_args()
-    generator=Generator(a.model,a.adapter,cpu=a.cpu)
-    text,_=generator.generate([{'role':'system','content':SYSTEM},{'role':'user','content':a.prompt}])
-    out=Path(a.out);out.parent.mkdir(parents=True,exist_ok=True)
-    try:plan=parse_plan(text)
-    except Exception as e:
-        out.with_suffix('.invalid.txt').write_text(text,encoding='utf-8');raise SystemExit('Output rejected by validator: '+str(e))
-    out.write_text(json.dumps(plan,ensure_ascii=False,indent=2),encoding='utf-8');print(out)
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from circuitlab.inference import DEFAULT_ADAPTER, Generator
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--model', default='Qwen/Qwen2.5-Coder-1.5B-Instruct')
+    parser.add_argument('--adapter', default=DEFAULT_ADAPTER)
+    parser.add_argument('--prompt', required=True)
+    parser.add_argument('--out', help='Save the raw response as UTF-8 text')
+    parser.add_argument('--cpu', action='store_true')
+    args = parser.parse_args()
+
+    generator = Generator(args.model, args.adapter, cpu=args.cpu)
+    text, _ = generator.generate([{'role': 'user', 'content': args.prompt}])
+    if args.out:
+        out = Path(args.out)
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(text, encoding='utf-8')
+        print(out)
+    else:
+        print(text)
+
+
+if __name__ == '__main__':
+    main()

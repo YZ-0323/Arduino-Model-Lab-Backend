@@ -1,18 +1,21 @@
 import json
 from pathlib import Path
 
+DEFAULT_ADAPTER = str(Path(__file__).resolve().parents[1] / 'models' / 'arduino-lora')
+
 class Generator:
-    def __init__(self,model_name='Qwen/Qwen2.5-Coder-1.5B-Instruct',adapter=None,revision=None,cpu=False):
+    def __init__(self,model_name='Qwen/Qwen2.5-Coder-1.5B-Instruct',adapter=DEFAULT_ADAPTER,revision=None,cpu=False):
         import torch
         from transformers import AutoTokenizer,AutoModelForCausalLM,BitsAndBytesConfig
         self.torch=torch
-        revision=revision or ('2e1fd397ee46e1388853d2af2c993145b0f1098a' if model_name=='Qwen/Qwen2.5-Coder-1.5B-Instruct' else 'main')
         if adapter:
-            metadata=Path(adapter)/'run_config.json'
-            if metadata.exists():
-                cfg=json.loads(metadata.read_text());model_name=cfg['model_name'];revision=cfg['resolved_revision']
+            cfg=json.loads((Path(adapter)/'adapter_config.json').read_text(encoding='utf-8'))
+            model_name=cfg['base_model_name_or_path']
+            revision=revision or cfg.get('revision')
+        revision=revision or ('2e1fd397ee46e1388853d2af2c993145b0f1098a' if model_name=='Qwen/Qwen2.5-Coder-1.5B-Instruct' else 'main')
         self.model_name=model_name;self.adapter=adapter
-        self.tokenizer=AutoTokenizer.from_pretrained(model_name,revision=revision,trust_remote_code=False)
+        tokenizer_path=adapter if adapter and (Path(adapter)/'tokenizer_config.json').exists() else model_name
+        self.tokenizer=AutoTokenizer.from_pretrained(tokenizer_path,revision=revision,trust_remote_code=False)
         if self.tokenizer.pad_token_id is None:self.tokenizer.pad_token=self.tokenizer.eos_token
         use_gpu=torch.cuda.is_available() and not cpu
         options={'revision':revision,'trust_remote_code':False,'attn_implementation':'sdpa'}

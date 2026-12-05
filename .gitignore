@@ -29,4 +29,6 @@ id_rsa*
 id_ed25519*
 history/
 outputs/
+backups/
+.tools/
 *.zip

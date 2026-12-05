@@ -23,7 +23,7 @@
   "qalora_group_size": 16,
   "r": 8,
   "rank_pattern": {},
-  "revision": null,
+  "revision": "2e1fd397ee46e1388853d2af2c993145b0f1098a",
   "target_modules": [
     "o_proj",
     "up_proj",

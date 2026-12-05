@@ -1,1 +1,1 @@
-"""Circuit Model Lab: data, validation, and supervised fine-tuning utilities."""
+"""Arduino Model Lab: local AI inference."""
