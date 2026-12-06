@@ -1,55 +1,60 @@
 # Arduino Model Lab - Local AI Backend
 
-本地 Arduino 文本 AI 后端，保留已训练的 LoRA 权重、分词器、命令行推理和 HTTP API。
-直接返回模型生成的文本，不注入项目电路规则，不强制 JSON，也不进行电路校验。
+A local Arduino text-generation backend with a bundled LoRA adapter, a command-line interface, and an OpenAI-compatible HTTP API.
 
-## 安装
+## Quick start on Windows
 
-在项目根目录执行（Python 3.11 或 3.12）：
+Download and extract this repository, then double-click `start.bat`.
 
-```powershell
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install -r requirements.txt
-```
+The launcher automatically prepares Python 3.12, installs the runtime dependencies, loads the adapter and its base model, and starts the API at `http://127.0.0.1:8000/v1`. No separate Python installation or environment activation is required.
 
-仓库内的 `models/arduino-lora` 是 LoRA 适配器，需要配合
-`Qwen/Qwen2.5-Coder-1.5B-Instruct` 基础模型使用。首次运行会从 Hugging Face
-下载基础模型；已有缓存时会复用缓存。基础模型版本固定在 `adapter_config.json` 中。
+The first run requires internet access to download Python, packages, and the approximately 3 GB base model. Allow several minutes and at least 12 GB of free disk space. Setup tools, the environment, and package caches are stored in `.tools`, `.venv`, and `.cache`. Model files use the standard Hugging Face cache. Keep the terminal open while using the API; press Ctrl+C to stop it.
 
-## 使用
-
-默认加载仓库内的适配器：
+The Windows launcher uses [uv](https://docs.astral.sh/uv/) to manage Python and dependencies. It installs the CUDA 12.6 PyTorch build when an NVIDIA driver is detected, otherwise the CPU build. GPU inference requires a compatible NVIDIA GPU and driver; CPU inference is also available and uses more system memory.
 
 ```powershell
-python scripts/infer.py --prompt "Write an Arduino LED blink sketch."
-python scripts/infer.py --prompt "Explain digitalWrite." --out outputs/answer.txt
-python scripts/serve.py
+.\start.bat -SetupOnly
+.\start.bat -Cpu
+.\start.bat -Port 8080
+.\start.bat -Offline
 ```
 
-有 CUDA 支持的 PyTorch 和可用 NVIDIA GPU 时使用 4-bit GPU 推理；否则使用 CPU。
-可添加 `--cpu` 强制使用 CPU。
+`-SetupOnly` installs dependencies, loads the model, generates one token to verify inference, and exits. `-Offline` uses previously downloaded files and requires a completed initial setup.
 
-API 地址为 `http://127.0.0.1:8000/v1`，模型名为 `arduino-lora`，支持
-`GET /v1/models` 和 `POST /v1/chat/completions`：
+## Command-line generation
 
-```json
-{
-  "model": "arduino-lora",
-  "messages": [{"role": "user", "content": "Write an Arduino LED blink sketch."}],
-  "max_tokens": 512
-}
+After the first setup, run:
+
+```powershell
+.\.venv\Scripts\python.exe scripts/infer.py --prompt "Write an Arduino LED blink sketch."
+.\.venv\Scripts\python.exe scripts/infer.py --prompt "Explain digitalWrite." --max-new-tokens 256 --out outputs/answer.txt
 ```
 
-客户端传入的 `system` 消息会原样交给模型。API 仅支持文本、非流式响应，
-不支持图片或工具调用；输入最多 4096 tokens，API 输出上限为 2048 tokens。
-可用 `--port` 指定端口，设置环境变量 `CIRCUITLAB_API_KEY` 后须提供
-`Authorization: Bearer <key>` 请求头。
+Add `--cpu` to force CPU inference. Responses are returned as raw text. The backend does not inject circuit instructions, force JSON output, or validate circuits.
 
-本仓库不包含训练流程、数据集或电路导出工具。模型已有的学习结果保留在权重中，
-删除外部规则不会改变这些权重。
+## HTTP API
 
-## 许可
+The model ID is `arduino-lora`. The API supports `GET /v1/models` and `POST /v1/chat/completions`.
 
-项目代码许可见 [LICENSE](LICENSE)，第三方来源见
-[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
+```powershell
+$body = @{
+    model = 'arduino-lora'
+    messages = @(@{ role = 'user'; content = 'Write an Arduino LED blink sketch.' })
+    max_tokens = 256
+} | ConvertTo-Json -Depth 5
+Invoke-RestMethod -Uri 'http://127.0.0.1:8000/v1/chat/completions' -Method Post -ContentType 'application/json' -Body $body
+```
+
+Client-provided system messages are passed through unchanged. Requests are text-only and non-streaming; images and tool calls are not supported. Input is limited to 4096 tokens and output to 2048 tokens. The service accepts one generation request at a time and listens only on the local computer.
+
+Set `CIRCUITLAB_API_KEY` before launching to require an `Authorization: Bearer <key>` header.
+
+## Manual installation
+
+With Python 3.11 or 3.12, create a virtual environment and install `requirements.txt`. Run `python scripts/serve.py` to start the service or `python scripts/serve.py --check` to verify model loading and generation. On Windows, use `start.bat` for automatic CUDA package selection.
+
+## Model and licenses
+
+`models/arduino-lora` contains the trained adapter and tokenizer. It requires `Qwen/Qwen2.5-Coder-1.5B-Instruct`; the exact base-model revision is pinned in `adapter_config.json`. Base-model weights are downloaded on first use and are not included in the repository. Removing external rules does not alter what the model learned during training.
+
+See [LICENSE](LICENSE) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

@@ -1,12 +1,16 @@
-"""Small local-only OpenAI-compatible text endpoint. No vision or streaming."""
 import argparse,json,os,sys,threading,time
 from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT))
 from circuitlab.inference import DEFAULT_ADAPTER, Generator
 if __name__=='__main__':
-    p=argparse.ArgumentParser();p.add_argument('--model',default='Qwen/Qwen2.5-Coder-1.5B-Instruct');p.add_argument('--adapter',default=DEFAULT_ADAPTER);p.add_argument('--port',type=int,default=8000);p.add_argument('--cpu',action='store_true');a=p.parse_args()
+    p=argparse.ArgumentParser();p.add_argument('--model',default='Qwen/Qwen2.5-Coder-1.5B-Instruct');p.add_argument('--adapter',default=DEFAULT_ADAPTER);p.add_argument('--port',type=int,default=8000);p.add_argument('--cpu',action='store_true');p.add_argument('--check',action='store_true');a=p.parse_args()
+    print('Loading the model. The first run downloads the base weights if needed.',flush=True)
     gen=Generator(a.model,a.adapter,cpu=a.cpu);lock=threading.Lock();key=os.getenv('CIRCUITLAB_API_KEY');model_id='arduino-lora' if a.adapter else 'arduino-base'
+    if a.check:
+        text,used=gen.generate([{'role':'user','content':'Reply with OK.'}],1)
+        print(f'Model check passed: device={gen.model.device}, generated_tokens={used}',flush=True)
+        raise SystemExit(0)
     class Handler(BaseHTTPRequestHandler):
         def send(self,status,payload):
             raw=json.dumps(payload,ensure_ascii=False).encode();self.send_response(status);self.send_header('Content-Type','application/json; charset=utf-8');self.send_header('Content-Length',str(len(raw)));self.end_headers();self.wfile.write(raw)
@@ -42,5 +46,8 @@ if __name__=='__main__':
             except ValueError as e:self.send(400,{'error':{'message':str(e)}})
             except Exception as e:print(type(e).__name__,file=sys.stderr);self.send(500,{'error':{'message':'Local generation failed; inspect terminal'}})
         def log_message(self,format,*args):pass
-    print(f'Local text API: http://127.0.0.1:{a.port}/v1 | model={model_id}',flush=True)
-    ThreadingHTTPServer(('127.0.0.1',a.port),Handler).serve_forever()
+    server=ThreadingHTTPServer(('127.0.0.1',a.port),Handler)
+    print(f'Local text API: http://127.0.0.1:{server.server_port}/v1 | model={model_id}',flush=True)
+    try:server.serve_forever()
+    except KeyboardInterrupt:pass
+    finally:server.server_close()
